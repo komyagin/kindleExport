@@ -75,6 +75,9 @@ java -jar target/kindleExport-1.0-SNAPSHOT-jar-with-dependencies.jar vocab.db
 mvn test
 ```
 
+Тесты самодостаточны: `dictionary.json` и `vocab.db` им не нужны, поэтому CI
+собирает проект на чистом чекауте (JDK 17 и 21).
+
 ## Схема `vocab.db`
 
 Используются три таблицы:
