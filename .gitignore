@@ -1,5 +1,13 @@
-# Project exclude paths
-.gitignore
+# Maven
+target/
+
+# IntelliJ
 *.iml
 /.idea/
-/src/test/
+
+# артефакты экспорта
+new.csv
+*.csv
+
+# база со словарём скачивается/копируется с Kindle, в git её не держим
+vocab.db

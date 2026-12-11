@@ -8,19 +8,24 @@ public class ConnectionFactory {
 
     private ConnectionFactory() {}
 
-    private static final String URL = "jdbc:sqlite:vocab.db";
     /**
-     * Connect to the vocab.db database
+     * Connect to the default vocab.db database
      * @return the Connection object
      */
-    public static Connection getConnection() {
-        // SQLite connection string
-        Connection connection = null;
-        try {
-            connection = DriverManager.getConnection(URL);
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-        }
-        return connection;
+    public static Connection getConnection() throws SQLException {
+        return getConnection("vocab.db");
+    }
+
+    /**
+     * Connect to the given vocab.db database.
+     *
+     * @param path путь к файлу vocab.db, скопированному с Kindle
+     *             (на ридере он лежит как {@code <Kindle>/system/vocab.db})
+     * @return the Connection object
+     * @throws SQLException если базу не удалось открыть — вместо молчаливого {@code null},
+     *                      из-за которого вызывающий код падал с {@link NullPointerException}
+     */
+    public static Connection getConnection(String path) throws SQLException {
+        return DriverManager.getConnection("jdbc:sqlite:" + path);
     }
 }
