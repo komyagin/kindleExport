@@ -58,6 +58,14 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>io.github.komyagin.KindleExport</mainClass>
+                                    <manifestEntries>
+                                        <!--
+                                          JDK 24+ предупреждает на загрузку нативных библиотек
+                                          из безымянного модуля; sqlite-jdbc грузит свою .dylib именно так.
+                                          На старых JDK атрибут просто игнорируется.
+                                        -->
+                                        <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                                    </manifestEntries>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -86,6 +94,12 @@
             <groupId>org.xerial</groupId>
             <artifactId>sqlite-jdbc</artifactId>
             <version>3.55.0.0</version>
+        </dependency>
+        <!-- логгер: slf4j-api приходит транзитивно вместе с classic -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.6.8</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

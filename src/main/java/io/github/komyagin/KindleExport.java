@@ -1,11 +1,12 @@
 package io.github.komyagin;
 
 import io.github.komyagin.dao.VocabSelection;
+import org.json.simple.parser.ParseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.sql.SQLException;
-
-import org.json.simple.parser.ParseException;
 
 /**
  * Экспорт «Важных слов» из Kindle в CSV с определениями.
@@ -14,16 +15,45 @@ import org.json.simple.parser.ParseException;
  */
 public class KindleExport {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(KindleExport.class);
+
+    private static final int EXIT_OK = 0;
+    private static final int EXIT_DATABASE = 1;
+    private static final int EXIT_DICTIONARY = 2;
+    private static final int EXIT_OUTPUT = 3;
+
     /**
      * Пути необязательны: {@code vocab.db} [словарь] [куда писать].
-     * Без аргументов ведёт себя как раньше — берёт vocab.db, dictionary.json и new.csv
-     * из текущей директории.
+     * Без аргументов берёт vocab.db, dictionary.json и new.csv из текущей директории.
+     *
+     * <p>Наружу из main ничего не пробрасывается: каждый сбой перехвачен своим
+     * блоком, объяснён пользователю и отмечен своим кодом возврата.
      */
-    public static void main(String[] args) throws IOException, ParseException, SQLException {
-        String database = args.length > 0 ? args[0] : "vocab.db";
-        String dictionary = args.length > 1 ? args[1] : "dictionary.json";
-        String csv = args.length > 2 ? args[2] : "new.csv";
+    public static void main(String[] args) {
+        String database = args.length > 0 ? args[0] : VocabSelection.DEFAULT_DATABASE;
+        String dictionary = args.length > 1 ? args[1] : VocabSelection.DEFAULT_DICTIONARY;
+        String csv = args.length > 2 ? args[2] : VocabSelection.DEFAULT_CSV;
 
-        new VocabSelection(database, dictionary, csv).selectAll();
+        System.exit(export(database, dictionary, csv));
+    }
+
+    private static int export(String database, String dictionary, String csv) {
+        VocabSelection selection = new VocabSelection(database, dictionary, csv);
+        try {
+            selection.export();
+            return EXIT_OK;
+        } catch (SQLException e) {
+            LOGGER.error("Не удалось прочитать базу {}. Проверьте, что файл скопирован "
+                    + "с ридера как <Kindle>/system/vocab.db: {}", database, e.getMessage(), e);
+            return EXIT_DATABASE;
+        } catch (ParseException e) {
+            LOGGER.error("Не удалось разобрать словарь {}. Файл должен быть JSON-ом "
+                    + "вида {{\"слово\": \"определение\"}}: {}", dictionary, e.getMessage(), e);
+            return EXIT_DICTIONARY;
+        } catch (IOException e) {
+            LOGGER.error("Не удалось прочитать словарь или записать {}. Проверьте пути "
+                    + "и права на запись: {}", csv, e.getMessage(), e);
+            return EXIT_OUTPUT;
+        }
     }
 }
