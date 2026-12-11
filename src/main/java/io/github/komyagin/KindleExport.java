@@ -5,6 +5,7 @@ import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -21,6 +22,7 @@ public class KindleExport {
     private static final int EXIT_DATABASE = 1;
     private static final int EXIT_DICTIONARY = 2;
     private static final int EXIT_OUTPUT = 3;
+    private static final int EXIT_MISSING_FILE = 4;
 
     /**
      * Пути необязательны: {@code vocab.db} [словарь] [куда писать].
@@ -50,6 +52,9 @@ public class KindleExport {
             LOGGER.error("Не удалось разобрать словарь {}. Файл должен быть JSON-ом "
                     + "вида {{\"слово\": \"определение\"}}: {}", dictionary, e.getMessage(), e);
             return EXIT_DICTIONARY;
+        } catch (FileNotFoundException e) {
+            LOGGER.error("Файл не найден: {}", e.getMessage());
+            return EXIT_MISSING_FILE;
         } catch (IOException e) {
             LOGGER.error("Не удалось прочитать словарь или записать {}. Проверьте пути "
                     + "и права на запись: {}", csv, e.getMessage(), e);

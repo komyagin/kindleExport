@@ -9,5 +9,7 @@ target/
 new.csv
 *.csv
 
-# база со словарём скачивается/копируется с Kindle, в git её не держим
+# vocab.db копируется с Kindle, dictionary.json скачивается скриптом —
+# оба тяжёлые и в git не хранятся
 vocab.db
+dictionary.json

@@ -7,11 +7,13 @@ import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -171,7 +173,12 @@ public class VocabSelection {
      * в cp1251 читает файл мусором.
      */
     private JSONObject loadDictionary() throws IOException, ParseException {
-        try (Reader reader = Files.newBufferedReader(Paths.get(dictionaryPath), StandardCharsets.UTF_8)) {
+        Path path = Paths.get(dictionaryPath);
+        if (!Files.isRegularFile(path)) {
+            throw new FileNotFoundException("Словарь не найден: " + dictionaryPath
+                    + ". Получите его скриптом scripts/download-dictionary.sh");
+        }
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             return (JSONObject) new JSONParser().parse(reader);
         }
     }

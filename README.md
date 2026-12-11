@@ -14,8 +14,19 @@ Kindle хранит просмотренные слова в SQLite-базе `vo
 <Kindle>/system/vocab.db
 ```
 
-Скопируйте файл локально. `dictionary.json` (Webster's Revised Unabridged Dictionary, 1913,
-общественное достояние) уже лежит в репозитории — ~102 000 статей.
+Скопируйте файл локально.
+
+## Словарь
+
+Определения берутся из Webster's Revised Unabridged Dictionary (1913, общественное достояние,
+~102 000 статей). Файл весит ~22 МБ и в git не хранится — скачайте его один раз:
+
+```bash
+./scripts/download-dictionary.sh
+```
+
+Скрипт кладёт `dictionary.json` в текущую директорию, URL привязан к конкретному коммиту
+репозитория-источника, а результат проверяется по sha256.
 
 ## Сборка и запуск
 
@@ -53,6 +64,7 @@ java -jar target/kindleExport-1.0-SNAPSHOT-jar-with-dependencies.jar vocab.db
 | `1` | не удалось прочитать `vocab.db` (нет файла, нет таблиц, база с другой прошивкой) |
 | `2` | `dictionary.json` не распарсился |
 | `3` | не удалось прочитать словарь или записать CSV |
+| `4` | `vocab.db` или `dictionary.json` не найден по указанному пути |
 
 Диагностика пишется логгером (SLF4J + Logback) в `stderr`, в `stdout` — только итоговая строка,
 поэтому вывод можно перенаправлять. Конфиг логгера: `src/main/resources/logback.xml`.
