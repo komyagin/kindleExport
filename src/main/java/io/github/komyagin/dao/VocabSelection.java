@@ -97,7 +97,7 @@ public class VocabSelection {
     /**
      * Ключ дедупликации: лемма, а если её нет — сама форма слова.
      */
-    private static String key(String word, String stem) {
+    static String key(String word, String stem) {
         String value = stem != null && !stem.isEmpty() ? stem : word;
         return value == null ? "" : value.toLowerCase(Locale.ROOT);
     }
@@ -110,7 +110,7 @@ public class VocabSelection {
      *
      * @return определение или {@code null}, если слова в словаре нет
      */
-    private static String lookup(JSONObject dictionary, String word, String stem) {
+    static String lookup(JSONObject dictionary, String word, String stem) {
         for (String candidate : new String[]{word, stem}) {
             if (candidate == null || candidate.isEmpty()) {
                 continue;
@@ -148,7 +148,7 @@ public class VocabSelection {
         csv.write('\n');
     }
 
-    private static String escape(String value) {
+    static String escape(String value) {
         if (value == null || value.isEmpty()) {
             return "";
         }
