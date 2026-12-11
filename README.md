@@ -86,3 +86,8 @@ mvn test
 - `LOOKUPS(word_key, book_key, timestamp, dict_key, usage)` — просмотры слов,
   `usage` — предложение из книги;
 - `BOOK_INFO(id, title)` — книги.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE). Словарь Webster's (1913) находится в общественном
+достоянии и лицензией не ограничивается.
